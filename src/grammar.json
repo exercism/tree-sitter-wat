@@ -342,35 +342,102 @@
           }
         },
         {
-          "type": "REPEAT",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_instr"
-          }
-        },
-        {
-          "type": "ALIAS",
-          "content": {
-            "type": "SYMBOL",
-            "name": "_block_if_then_folded"
-          },
-          "named": true,
-          "value": "block_if_then"
-        },
-        {
           "type": "CHOICE",
           "members": [
             {
-              "type": "ALIAS",
-              "content": {
-                "type": "SYMBOL",
-                "name": "_block_if_else_folded"
-              },
-              "named": true,
-              "value": "block_if_else"
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "REPEAT",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_instr"
+                  }
+                },
+                {
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_block_if_then_folded"
+                  },
+                  "named": true,
+                  "value": "block_if_then"
+                },
+                {
+                  "type": "CHOICE",
+                  "members": [
+                    {
+                      "type": "CHOICE",
+                      "members": [
+                        {
+                          "type": "ALIAS",
+                          "content": {
+                            "type": "SYMBOL",
+                            "name": "_block_if_else_folded"
+                          },
+                          "named": true,
+                          "value": "block_if_else"
+                        },
+                        {
+                          "type": "PREC_DYNAMIC",
+                          "value": -1,
+                          "content": {
+                            "type": "ALIAS",
+                            "content": {
+                              "type": "SYMBOL",
+                              "name": "_instr_folded"
+                            },
+                            "named": true,
+                            "value": "block_if_else"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "BLANK"
+                    }
+                  ]
+                }
+              ]
             },
             {
-              "type": "BLANK"
+              "type": "PREC_DYNAMIC",
+              "value": -2,
+              "content": {
+                "type": "SEQ",
+                "members": [
+                  {
+                    "type": "SYMBOL",
+                    "name": "_instr_folded"
+                  },
+                  {
+                    "type": "ALIAS",
+                    "content": {
+                      "type": "SYMBOL",
+                      "name": "_instr_folded"
+                    },
+                    "named": true,
+                    "value": "block_if_then"
+                  },
+                  {
+                    "type": "CHOICE",
+                    "members": [
+                      {
+                        "type": "ALIAS",
+                        "content": {
+                          "type": "SYMBOL",
+                          "name": "_instr_folded"
+                        },
+                        "named": true,
+                        "value": "block_if_else"
+                      },
+                      {
+                        "type": "BLANK"
+                      }
+                    ]
+                  }
+                ]
+              }
             }
           ]
         },
@@ -3489,6 +3556,30 @@
     }
   ],
   "conflicts": [
+    [
+      "_instr_folded",
+      "plain_instr"
+    ],
+    [
+      "_call_indirect",
+      "_instr_folded"
+    ],
+    [
+      "block_try_table",
+      "_instr_folded"
+    ],
+    [
+      "block_loop",
+      "_instr_folded"
+    ],
+    [
+      "block_if",
+      "_instr_folded"
+    ],
+    [
+      "block_block",
+      "_instr_folded"
+    ],
     [
       "plain_instr"
     ],

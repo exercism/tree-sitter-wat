@@ -66,9 +66,35 @@ export default grammar({
         optional($.type_use),
         repeat($.param),
         repeat($.result),
-        repeat($._instr),
-        alias($._block_if_then_folded, $.block_if_then),
-        optional(alias($._block_if_else_folded, $.block_if_else)),
+        choice(
+          seq(
+            repeat($._instr),
+            alias($._block_if_then_folded, $.block_if_then),
+            optional(
+              choice(
+                alias($._block_if_else_folded, $.block_if_else),
+                prec.dynamic(-1, alias($._instr_folded, $.block_if_else)),
+              ),
+            ),
+          ),
+          // wabt (up to 1.0.32, used by Exercism's WebAssembly track) also
+          // accepts a folded `if` without `(then ...)`: one folded condition,
+          // then one folded instruction as the then-branch and an optional
+          // folded instruction as the else-branch. Each branch is aliased to
+          // the same node types as the spec form. `instr_name` matches any
+          // word, so `(then ...)` and `(else ...)` would also parse as
+          // folded instructions here. The negative dynamic precedences make
+          // the spec form win whenever both parse, and make `(then ...)`
+          // followed by a bare else instruction win over the shorthand.
+          prec.dynamic(
+            -2,
+            seq(
+              $._instr_folded,
+              alias($._instr_folded, $.block_if_then),
+              optional(alias($._instr_folded, $.block_if_else)),
+            ),
+          ),
+        ),
         ')',
       ),
     block_if_else: $ => seq('else', optional($.identifier), repeat($._instr)),
@@ -543,6 +569,12 @@ export default grammar({
   externals: $ => [$._block_comment_content],
 
   conflicts: $ => [
+    [$._instr_folded, $.plain_instr],
+    [$._call_indirect, $._instr_folded],
+    [$.block_try_table, $._instr_folded],
+    [$.block_loop, $._instr_folded],
+    [$.block_if, $._instr_folded],
+    [$.block_block, $._instr_folded],
     [$.plain_instr],
     [$.index, $._immediate],
     [$._call_indirect],

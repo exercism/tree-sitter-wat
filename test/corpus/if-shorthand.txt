@@ -1,0 +1,110 @@
+==================
+folded if without then
+==================
+(module
+  (func (param i32) (result i32)
+    (if (local.get 0) (return (i32.const 1)))
+    (if $l (i32.eqz (local.get 0)) (block (nop)))
+    (i32.const 0)
+  )
+)
+
+---
+
+(root
+  (module
+    (module_field_func
+      (param
+        (num_type))
+      (result
+        (num_type))
+      (block_if
+        (plain_instr
+          (instr_name)
+          (integer))
+        (block_if_then
+          (plain_instr
+            (instr_name)
+            (plain_instr
+              (instr_name)
+              (integer)))))
+      (block_if
+        (identifier)
+        (plain_instr
+          (instr_name)
+          (plain_instr
+            (instr_name)
+            (integer)))
+        (block_if_then
+          (block_block
+            (plain_instr
+              (instr_name)))))
+      (plain_instr
+        (instr_name)
+        (integer)))))
+
+==================
+folded if without then, with else instruction
+==================
+(module
+  (func (param i32) (result i32)
+    (if (result i32) (local.get 0) (i32.const 1) (i32.const 2))
+  )
+)
+
+---
+
+(root
+  (module
+    (module_field_func
+      (param
+        (num_type))
+      (result
+        (num_type))
+      (block_if
+        (result
+          (num_type))
+        (plain_instr
+          (instr_name)
+          (integer))
+        (block_if_then
+          (plain_instr
+            (instr_name)
+            (integer)))
+        (block_if_else
+          (plain_instr
+            (instr_name)
+            (integer)))))))
+
+==================
+folded if with then and else instruction
+==================
+(module
+  (func (param i32) (result i32)
+    (if (result i32) (local.get 0) (then (i32.const 1)) (i32.const 2))
+  )
+)
+
+---
+
+(root
+  (module
+    (module_field_func
+      (param
+        (num_type))
+      (result
+        (num_type))
+      (block_if
+        (result
+          (num_type))
+        (plain_instr
+          (instr_name)
+          (integer))
+        (block_if_then
+          (plain_instr
+            (instr_name)
+            (integer)))
+        (block_if_else
+          (plain_instr
+            (instr_name)
+            (integer)))))))
